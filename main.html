@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cnvid</title>
+<meta name="color-scheme" content="dark">
+<style>
+  :root {
+    --bg: #0a0d0b;
+    --card: #121714;
+    --card-2: #182019;
+    --border: #243026;
+    --text: #e8f0ea;
+    --muted: #8a9c8e;
+    --green: #22e06b;
+    --green-dim: #14a84e;
+    --glow: rgba(34, 224, 107, .25);
+    --danger: #ff5c5c;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { color-scheme: dark; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 500px at 50% -10%, rgba(34,224,107,.12), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 48px 16px 32px;
+  }
+  header { text-align: center; margin-bottom: 28px; }
+  .logo { font-size: 3rem; font-weight: 800; letter-spacing: -2px; }
+  .logo span { color: var(--green); text-shadow: 0 0 24px var(--glow); }
+  .tagline { color: var(--muted); margin-top: 6px; }
+
+  .card {
+    width: 100%; max-width: 560px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(34,224,107,.03);
+  }
+  label { display: block; font-size: .78rem; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
+  .field { margin-bottom: 18px; }
+
+  input[type=text], input[type=number], select {
+    width: 100%; padding: 13px 14px;
+    background: var(--card-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 12px;
+    font-size: 1rem; font-family: inherit; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--glow); }
+  select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 55%, calc(100% - 14px) 55%; background-size: 6px 6px; background-repeat: no-repeat; }
+
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card-2); padding: 5px; border-radius: 14px; border: 1px solid var(--border); }
+  .tab { padding: 11px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-weight: 600; font-size: .95rem; cursor: pointer; transition: all .15s; font-family: inherit; }
+  .tab.active { background: var(--green); color: #04130a; box-shadow: 0 0 18px var(--glow); }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+
+  details { border: 1px solid var(--border); border-radius: 14px; background: var(--card-2); margin-bottom: 20px; }
+  summary { cursor: pointer; padding: 14px 16px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--green); font-size: 1.3rem; transition: transform .2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  .adv { padding: 4px 16px 16px; }
+  .check { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: .95rem; cursor: pointer; text-transform: none; letter-spacing: 0; color: var(--text); }
+  .check input { accent-color: var(--green); width: 18px; height: 18px; }
+
+  .btn {
+    width: 100%; padding: 16px; border: 0; border-radius: 14px;
+    background: linear-gradient(135deg, var(--green), var(--green-dim));
+    color: #04130a; font-size: 1.1rem; font-weight: 800; cursor: pointer;
+    box-shadow: 0 8px 28px var(--glow); transition: transform .1s, box-shadow .15s, opacity .15s;
+    font-family: inherit;
+  }
+  .btn:hover { box-shadow: 0 10px 36px rgba(34,224,107,.4); }
+  .btn:active { transform: scale(.985); }
+  .btn:disabled { opacity: .6; cursor: wait; }
+
+  .status { margin-top: 16px; font-size: .92rem; text-align: center; min-height: 1.2em; color: var(--muted); }
+  .status.error { color: var(--danger); }
+  .status.ok { color: var(--green); }
+  .bar { height: 4px; border-radius: 4px; background: var(--card-2); margin-top: 14px; overflow: hidden; display: none; }
+  .bar.on { display: block; }
+  .bar i { display: block; height: 100%; width: 40%; background: var(--green); border-radius: 4px; animation: slide 1.1s infinite ease-in-out; }
+  @keyframes slide { 0% { margin-left: -40%; } 100% { margin-left: 100%; } }
+
+  .hidden { display: none !important; }
+  footer { margin-top: 28px; color: var(--muted); font-size: .78rem; text-align: center; max-width: 520px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">C<span>nvid</span></div>
+  <p class="tagline">Paste a link. Pick a format. Done.</p>
+</header>
+
+<main class="card">
+  <div class="field">
+    <label for="url">YouTube link</label>
+    <input type="text" id="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" spellcheck="false">
+  </div>
+
+  <div class="field">
+    <div class="tabs">
+      <button class="tab active" data-kind="audio">🎧 Audio</button>
+      <button class="tab" data-kind="video">🎬 Video</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="format">Format</label>
+      <select id="format"></select>
+    </div>
+    <div class="field" id="qualityField">
+      <label for="quality" id="qualityLabel">Bitrate</label>
+      <select id="quality"></select>
+    </div>
+  </div>
+
+  <details>
+    <summary>Advanced settings</summary>
+    <div class="adv">
+      <div class="row">
+        <div class="field audio-only">
+          <label for="sampleRate">Sample rate</label>
+          <select id="sampleRate">
+            <option value="">Original</option>
+            <option value="44100">44.1 kHz</option>
+            <option value="48000">48 kHz</option>
+            <option value="96000">96 kHz</option>
+          </select>
+        </div>
+        <div class="field audio-only">
+          <label for="channels">Channels</label>
+          <select id="channels">
+            <option value="">Original</option>
+            <option value="2">Stereo</option>
+            <option value="1">Mono</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="start">Trim start (sec)</label>
+          <input type="number" id="start" min="0" placeholder="0">
+        </div>
+        <div class="field">
+          <label for="end">Trim end (sec)</label>
+          <input type="number" id="end" min="0" placeholder="End">
+        </div>
+      </div>
+      <div class="field">
+        <label for="filename">Custom file name (optional)</label>
+        <input type="text" id="filename" placeholder="My file">
+      </div>
+      <label class="check"><input type="checkbox" id="embedMeta" checked> Embed title &amp; artist info</label>
+      <label class="check audio-only"><input type="checkbox" id="embedThumb"> Embed thumbnail as cover art</label>
+      <label class="check"><input type="checkbox" id="normalize"> Normalize audio volume</label>
+    </div>
+  </details>
+
+  <button class="btn" id="convert">Convert</button>
+  <div class="bar" id="bar"><i></i></div>
+  <div class="status" id="status"></div>
+</main>
+
+<footer>Only convert content you own or have permission to download.</footer>
+
+<script>
+  // 👇 Set this to your deployed backend URL (no trailing slash)
+  const API_URL = "https://YOUR-BACKEND.example.com";
+
+  const OPTIONS = {
+    audio: {
+      formats: [["mp3","MP3"],["m4a","M4A (AAC)"],["opus","Opus"],["ogg","OGG Vorbis"],["flac","FLAC (lossless)"],["wav","WAV (lossless)"]],
+      qualityLabel: "Bitrate",
+      qualities: [["320","320 kbps"],["256","256 kbps"],["192","192 kbps"],["128","128 kbps"],["96","96 kbps"]],
+      defaultQuality: "192",
+    },
+    video: {
+      formats: [["mp4","MP4"],["webm","WebM"],["mkv","MKV"]],
+      qualityLabel: "Resolution",
+      qualities: [["2160","4K (2160p)"],["1440","1440p"],["1080","1080p"],["720","720p"],["480","480p"],["360","360p"]],
+      defaultQuality: "1080",
+    },
+  };
+  const LOSSLESS = ["flac", "wav"];
+
+  const $ = id => document.getElementById(id);
+  let kind = "audio";
+
+  function render() {
+    const o = OPTIONS[kind];
+    $("format").innerHTML = o.formats.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+    $("quality").innerHTML = o.qualities.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+    $("quality").value = o.defaultQuality;
+    $("qualityLabel").textContent = o.qualityLabel;
+    document.querySelectorAll(".audio-only").forEach(el => el.classList.toggle("hidden", kind !== "audio"));
+    updateLossless();
+  }
+
+  function updateLossless() {
+    const lossless = kind === "audio" && LOSSLESS.includes($("format").value);
+    $("qualityField").classList.toggle("hidden", lossless);
+  }
+
+  document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    kind = btn.dataset.kind;
+    render();
+  }));
+  $("format").addEventListener("change", updateLossless);
+
+  function setStatus(msg, type = "") {
+    const s = $("status");
+    s.textContent = msg;
+    s.className = "status " + type;
+  }
+
+  function isYouTube(u) {
+    try {
+      const h = new URL(u).hostname.replace(/^www\.|^m\.|^music\./, "");
+      return h === "youtube.com" || h === "youtu.be";
+    } catch { return false; }
+  }
+
+  $("convert").addEventListener("click", async () => {
+    const url = $("url").value.trim();
+    if (!isYouTube(url)) return setStatus("Please paste a valid YouTube link.", "error");
+
+    const num = id => ($(id).value === "" ? null : Number($(id).value));
+    const payload = {
+      url, kind,
+      format: $("format").value,
+      bitrate: kind === "audio" ? $("quality").value : null,
+      quality: kind === "video" ? $("quality").value : null,
+      sampleRate: kind === "audio" ? $("sampleRate").value || null : null,
+      channels: kind === "audio" ? $("channels").value || null : null,
+      start: num("start"),
+      end: num("end"),
+      filename: $("filename").value.trim() || null,
+      embedMeta: $("embedMeta").checked,
+      embedThumb: kind === "audio" && $("embedThumb").checked,
+      normalize: $("normalize").checked,
+    };
+
+    $("convert").disabled = true;
+    $("bar").classList.add("on");
+    setStatus("Converting… this can take a moment.");
+
+    try {
+      const res = await fetch(`${API_URL}/convert`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        let msg = "Conversion failed.";
+        try { msg = (await res.json()).error || msg; } catch {}
+        throw new Error(msg);
+      }
+      const name = decodeURIComponent(res.headers.get("X-Filename") || `cnvid.${payload.format}`);
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      setStatus("Done! Your download has started.", "ok");
+    } catch (e) {
+      setStatus(e.message || "Something went wrong.", "error");
+    } finally {
+      $("convert").disabled = false;
+      $("bar").classList.remove("on");
+    }
+  });
+
+  $("url").addEventListener("keydown", e => { if (e.key === "Enter") $("convert").click(); });
+  render();
+</script>
+</body>
+</html>
